@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoCourier | Novo Pedido</title>
+    <link rel="icon" type="image/jpeg" href="WhatsApp Image 2026-05-11 at 11.25.06.jpeg">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="main-content" style="margin-left: 0; padding: 40px 20px; max-width: 800px; margin: 0 auto;">
+        <header style="margin-bottom: 32px; display: flex; align-items: center; gap: 20px;">
+            <a href="dropshipper.html" class="btn btn-outline" style="padding: 10px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1>Criar Novo Pedido</h1>
+                <p style="color: var(--text-muted);">Preencha os detalhes da entrega para seu cliente.</p>
+            </div>
+        </header>
+
+        <div class="content-card">
+            <form id="order-form" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Tipo de Pedido</label>
+                    <div style="display: flex; gap: 20px; margin-top: 10px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="order-type" value="comprar" checked onchange="togglePhotoRequirement(true)"> Comprar e Entregar
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="radio" name="order-type" value="entregar" onchange="togglePhotoRequirement(false)"> Apenas Entregar (Recolha)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;" id="photo-group">
+                    <label>Foto do Produto (Obrigatório para compra)</label>
+                    <input type="file" id="product-photo" accept="image/*" style="padding: 10px;">
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Localização do Cliente (Pesquise Paragens/Referências)</label>
+                    <input type="text" id="client-loc" required placeholder="Ex: Paragem da Malhampsene, Xiquelene..." oninput="searchStops(this.value)">
+                    <div id="stops-suggestions" style="background: rgba(0,0,0,0.2); border-radius: 0 0 14px 14px; max-height: 150px; overflow-y: auto; display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Valor do Produto (MT)</label>
+                    <input type="number" id="product-price" required placeholder="Quanto custa o item?" oninput="calculateCommission()">
+                </div>
+
+                <div class="form-group">
+                    <label>Oferta para o Entregador (MT) - Calculado via GPS</label>
+                    <input type="number" id="delivery-offer" readonly placeholder="Calculando distância..." style="background: rgba(255,255,255,0.05); cursor: not-allowed; color: var(--primary); font-weight: bold;">
+                </div>
+                
+                <div class="form-group">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="client-name" required placeholder="Nome do destinatário">
+                </div>
+
+                <div class="form-group">
+                    <label>Número (WhatsApp)</label>
+                    <input type="tel" id="client-phone" required placeholder="+258 ...">
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Observações (Opcional)</label>
+                    <textarea id="order-obs" rows="3" style="width: 100%; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 14px; color: white; padding: 14px; font-family: inherit;" placeholder="Ex: Entregar apenas no período da tarde."></textarea>
+                </div>
+
+                <div style="grid-column: span 2; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px;">
+                        <i class="fa-solid fa-paper-plane" style="margin-right: 8px;"></i> Criar e Solicitar Entrega
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        let userProvince = "";
+        let supplierCoords = null; // We'll try to get this from profile or current location
+        let clientCoords = null;
+
+        async function initPage() {
+            const { data: { session } } = await window.supabase.auth.getSession();
+            if (!session) return;
+            const { data: profile } = await window.supabase.from('perfis').select('*').eq('id', session.user.id).single();
+            userProvince = profile.provincia;
+            
+            // For demo, we'll use a fixed point for supplier or prompt for it
+            // In a real app, the dropshipper has a fixed warehouse/home location
+            console.log("Dropshipper de:", userProvince);
+        }
+        initPage();
+
+        async function searchStops(val) {
+            const suggestions = document.getElementById('stops-suggestions');
+            if (val.length < 3) {
+                suggestions.style.display = 'none';
+                return;
+            }
+
+            // Using Photon API (OpenStreetMap) for real Mozambican results
+            try {
+                const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(val + ", Moçambique")}&limit=5`);
+                const data = await response.json();
+                
+                if (data.features.length > 0) {
+                    suggestions.style.display = 'block';
+                    suggestions.innerHTML = data.features.map(f => {
+                        const name = f.properties.name || '';
+                        const city = f.properties.city || f.properties.state || '';
+                        const label = `${name}${city ? ', ' + city : ''}`;
+                        return `<div onclick="selectStop('${label}', ${f.geometry.coordinates[1]}, ${f.geometry.coordinates[0]})" style="padding: 12px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.1); hover: background: rgba(255,255,255,0.05); font-size: 14px;">
+                            <i class="fa-solid fa-location-dot" style="margin-right: 8px; color: var(--primary);"></i> ${label}
+                        </div>`;
+                    }).join('');
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            } catch (err) {
+                console.error("Erro na busca de endereços:", err);
+            }
+        }
+
+        function selectStop(label, lat, lng) {
+            document.getElementById('client-loc').value = label;
+            document.getElementById('stops-suggestions').style.display = 'none';
+            clientCoords = { lat, lng };
+            
+            // Mandatory: Get current GPS location for the start point
+            if (navigator.geolocation) {
+                document.getElementById('delivery-offer').placeholder = "Obtendo seu GPS...";
+                navigator.geolocation.getCurrentPosition(pos => {
+                    supplierCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    calculatePrice();
+                }, (err) => {
+                    alert("Para calcular o preço, você precisa permitir o acesso à sua localização.");
+                });
+            } else {
+                alert("Seu navegador não suporta GPS.");
+            }
+        }
+
+        function calculatePrice() {
+            if (!supplierCoords || !clientCoords) return;
+
+            // Distance in KM (Haversine formula)
+            const R = 6371;
+            const dLat = (clientCoords.lat - supplierCoords.lat) * Math.PI / 180;
+            const dLon = (clientCoords.lng - supplierCoords.lng) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(supplierCoords.lat * Math.PI / 180) * Math.cos(clientCoords.lat * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            const distance = R * c;
+
+            // Price Logic: 100 MT per KM (1 MT per 10 meters)
+            const kmRate = 100;
+            const totalPrice = Math.round(distance * kmRate);
+
+            document.getElementById('delivery-offer').value = totalPrice;
+            
+            // Visual feedback
+            const breakdown = document.getElementById('price-breakdown');
+            breakdown.style.display = 'block';
+            breakdown.innerHTML = `
+                <div style="display: flex; justify-content: space-between; color: var(--primary); font-weight: bold;">
+                    <span>Distância:</span>
+                    <span>${distance.toFixed(1)} km</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; color: white; margin-top: 5px;">
+                    <span>Tarifa (100 MT/km):</span>
+                    <span>${totalPrice} MT</span>
+                </div>
+            `;
+        }
+
+        function togglePhotoRequirement(required) {
+            const photoInput = document.getElementById('product-photo');
+            photoInput.required = required;
+            document.getElementById('photo-group').style.opacity = required ? '1' : '0.5';
+        }
+
+        document.getElementById('order-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalHtml = btn.innerHTML;
+            
+            // Validate delivery offer (ensure it's not NaN)
+            const deliveryValue = parseFloat(document.getElementById('delivery-offer').value);
+            if (isNaN(deliveryValue)) {
+                alert('Atenção: A localização do cliente não foi selecionada corretamente ou o preço da entrega não foi calculado. Por favor, pesquise e selecione uma paragem na lista.');
+                return;
+            }
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processando...';
+            btn.disabled = true;
+
+            try {
+                const { data: { session } } = await window.supabase.auth.getSession();
+                if (!session) throw new Error('Sessão não encontrada.');
+
+                const orderType = document.querySelector('input[name="order-type"]:checked').value;
+                const productPhotoFile = document.getElementById('product-photo').files[0];
+                let photoUrl = null;
+
+                if (orderType === 'comprar' && !productPhotoFile) {
+                    throw new Error('A foto do produto é obrigatória para pedidos de compra.');
+                }
+
+                if (productPhotoFile) {
+                    const fileName = `${session.user.id}/product_${Date.now()}.jpg`;
+                    const { error: uploadError } = await window.supabase.storage
+                        .from('verificacoes')
+                        .upload(fileName, productPhotoFile);
+                    
+                    if (uploadError) throw uploadError;
+                    const { data: { publicUrl } } = window.supabase.storage.from('verificacoes').getPublicUrl(fileName);
+                    photoUrl = publicUrl;
+                }
+
+                const { error } = await window.supabase
+                    .from('pedidos')
+                    .insert({
+                        referencia: 'GC-' + Math.floor(1000 + Math.random() * 9000),
+                        dropshipper_id: session.user.id,
+                        tipo_pedido: orderType,
+                        produto_foto_url: photoUrl,
+                        cliente_nome: document.getElementById('client-name').value,
+                        cliente_telefone: document.getElementById('client-phone').value,
+                        cliente_bairro: document.getElementById('client-loc').value,
+                        cliente_detalhes_endereco: document.getElementById('order-obs').value,
+                        valor_total: parseFloat(document.getElementById('product-price').value) || 0,
+                        valor_entrega: deliveryValue,
+                        valor_liquido: (parseFloat(document.getElementById('product-price').value) || 0) * 0.9,
+                        status: 'pendente'
+                    });
+
+                if (error) {
+                    if (error.message.includes('foreign key constraint')) {
+                        throw new Error('Erro de Vínculo: Seu perfil de Dropshipper não foi encontrado no banco de dados. Por favor, faça Logout e entre novamente para sincronizar sua conta.');
+                    }
+                    throw error;
+                }
+
+                alert('Pedido solicitado com sucesso!');
+                window.location.href = 'dropshipper.html';
+
+            } catch (err) {
+                console.error(err);
+                alert('Erro: ' + err.message);
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        });
+
+        function calculateCommission() {
+            // Updated commission view handled in calculatePrice but keeping for price field
+            const price = document.getElementById('product-price').value;
+            if (price > 0) {
+                // ...
+            }
+        }
+    </script>
+</body>
+</html>
+</body>
+</html>

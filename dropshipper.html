@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoCourier | Dashboard Dropshipper</title>
+    <link rel="icon" type="image/jpeg" href="WhatsApp Image 2026-05-11 at 11.25.06.jpeg">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Verification Overlay -->
+    <div id="verification-overlay" class="verification-overlay" style="display: none;">
+        <div class="overlay-content">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h2>Conta não verificada</h2>
+            <p>Seus documentos estão em análise ou ainda não foram enviados. Todas as atividades estão bloqueadas até a
+                aprovação.</p>
+            <a href="verificacoes.html" class="btn btn-primary">Verificar Documentos</a>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="WhatsApp Image 2026-05-11 at 11.25.06.jpeg" alt="Logo">
+                <span>GoCourier</span>
+            </div>
+
+            <nav class="nav-links">
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" id="nav-history" onclick="checkVerification('history')">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Histórico</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" id="nav-payments" onclick="checkVerification('payments')">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>Pagamentos</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" id="nav-profile" onclick="checkVerification('profile')">
+                        <i class="fa-solid fa-user"></i>
+                        <span>Perfil</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" id="nav-settings" onclick="checkVerification('settings')">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Definições</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" id="nav-support" onclick="checkVerification('support')">
+                        <i class="fa-solid fa-headset"></i>
+                        <span>Suporte</span>
+                    </a>
+                </div>
+            </nav>
+
+            <a href="login.html" class="nav-link logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair</span>
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="welcome">
+                    <h1 id="user-greeting">Olá, Dropshipper</h1>
+                    <p>Aqui está o que está acontecendo hoje.</p>
+                </div>
+                <div class="user-profile">
+                    <span id="user-name-display">Usuário</span>
+                    <div class="avatar" id="user-avatar">U</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                            <i class="fa-solid fa-box"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Total de Pedidos</h3>
+                            <div class="stat-value" id="stat-total-orders">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Em Trânsito</h3>
+                            <div class="stat-value" id="stat-in-transit">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Receita Total</h3>
+                            <div class="stat-value" id="stat-revenue">MT 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2>Pedidos Recentes</h2>
+                        <a href="#" style="color: var(--primary); text-decoration: none; font-size: 14px;">Ver todos</a>
+                    </div>
+                    <table style="margin-top: 24px;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Bairro</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-orders-list">
+                            <!-- Pedidos aparecerão aqui dinamicamente -->
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                    Nenhum pedido recente encontrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section id="history-section" style="display: none;">
+                <div class="content-card">
+                    <h2>Histórico de Pedidos</h2>
+                    <p style="color: var(--text-muted); margin-top: 10px;">Abaixo estão todos os seus pedidos
+                        realizados.</p>
+                    <table style="margin-top: 24px;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-orders-list">
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px;">Seu
+                                    histórico de pedidos está vazio.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Payments Section -->
+            <section id="payments-section" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Saldo Disponível</h3>
+                            <div class="stat-value" id="stat-balance">MT 0</div>
+                            <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">*Taxa de saque: 20%
+                            </p>
+                        </div>
+                        <button class="btn btn-primary" onclick="requestWithdrawal()"
+                            style="margin-top: 16px; padding: 10px; font-size: 14px;">Levantar Saldo</button>
+                    </div>
+                </div>
+                <div class="content-card" style="margin-top: 24px;">
+                    <h2>Métodos de Pagamento</h2>
+                    <div style="display: flex; gap: 12px; margin-top: 16px;">
+                        <button class="btn btn-outline" style="padding: 10px;"><i class="fa-solid fa-plus"></i>
+                            Adicionar M-Pesa</button>
+                        <button class="btn btn-outline" style="padding: 10px;"><i class="fa-solid fa-plus"></i>
+                            Adicionar Conta Bancária</button>
+                    </div>
+                </div>
+                <div class="content-card" style="margin-top: 24px;">
+                    <h2>Últimas Transações</h2>
+                    <table style="margin-top: 16px;">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payment-history-list">
+                            <tr>
+                                <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                                    Nenhuma transação financeira encontrada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile-section" style="display: none;">
+                <div class="content-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2>Meu Perfil</h2>
+                        <span class="status-tag" id="profile-verify-status">Pendente</span>
+                    </div>
+                    <div style="margin-top: 24px; display: flex; gap: 32px; align-items: flex-start;">
+                        <div style="position: relative;">
+                            <div class="avatar" id="profile-avatar-large"
+                                style="width: 100px; height: 100px; font-size: 40px;">U</div>
+                            <button onclick="document.getElementById('profile-photo-upload').click()"
+                                style="position: absolute; bottom: 0; right: 0; background: var(--primary); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;"><i
+                                    class="fa-solid fa-camera" style="font-size: 14px;"></i></button>
+                            <input type="file" id="profile-photo-upload" hidden accept="image/*">
+                        </div>
+                        <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Nome</label>
+                                <p id="p-name">-</p>
+                            </div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">E-mail</label>
+                                <p id="p-email">-</p>
+                            </div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Telefone</label>
+                                <p id="p-phone">-</p>
+                            </div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">WhatsApp</label>
+                                <p id="p-whatsapp">-</p>
+                            </div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Localização</label>
+                                <p id="p-loc">-</p>
+                            </div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Data de Cadastro</label>
+                                <p>12/05/2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings-section" style="display: none;">
+                <div class="content-card">
+                    <h2>Definições de Conta</h2>
+                    <div style="margin-top: 24px; display: grid; gap: 24px;">
+                        <div class="form-group">
+                            <label>Nome da Loja</label>
+                            <input type="text" id="setting-store-name" value="Minha Loja Online">
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp para Pedidos</label>
+                            <input type="tel" id="setting-whatsapp" placeholder="+258 ...">
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--input-bg); border-radius: 16px; border: 1px solid var(--card-border);">
+                            <div>
+                                <h4 style="margin-bottom: 4px;">Notificações Push</h4>
+                                <p style="font-size: 12px; color: var(--text-muted);">Receber alertas de novos pedidos e
+                                    entregas.</p>
+                            </div>
+                            <input type="checkbox" id="push-toggle" style="width: 20px; height: 20px; cursor: pointer;">
+                        </div>
+                        <button class="btn btn-primary" style="width: fit-content; padding: 12px 32px;">Salvar
+                            Configurações</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Support Section -->
+            <section id="support-section" style="display: none;">
+                <div class="content-card">
+                    <h2>Suporte GoCourier</h2>
+                    <div style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <a href="https://wa.me/258833333265" target="_blank" class="stat-card"
+                            style="text-decoration: none; text-align: center;">
+                            <i class="fa-brands fa-whatsapp"
+                                style="font-size: 32px; color: #25d366; margin-bottom: 12px;"></i>
+                            <h3>Falar no WhatsApp</h3>
+                            <p style="font-size: 12px; color: var(--text-muted);">Suporte humano direto</p>
+                        </a>
+                        <div class="stat-card" style="text-align: center; cursor: pointer;" onclick="openAIChat()">
+                            <i class="fa-solid fa-robot"
+                                style="font-size: 32px; color: var(--accent); margin-bottom: 12px;"></i>
+                            <h3>IA de Suporte</h3>
+                            <p style="font-size: 12px; color: var(--text-muted);">Respostas instantâneas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat AI Container -->
+                <div id="ai-chat" class="content-card" style="margin-top: 24px; display: none;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3>Conversar com GoAI</h3>
+                        <button onclick="document.getElementById('ai-chat').style.display='none'"
+                            style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><i
+                                class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div id="chat-messages"
+                        style="height: 250px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;">
+                        <div
+                            style="align-self: flex-start; background: var(--input-bg); padding: 8px 12px; border-radius: 12px 12px 12px 0; font-size: 14px;">
+                            Olá! Eu sou a GoAI. Como posso ajudar com suas entregas hoje?</div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="ai-input" placeholder="Pergunte algo..."
+                            style="flex:1; background: var(--input-bg); border: 1px solid var(--card-border); padding: 12px; border-radius: 12px; color: white;">
+                        <button onclick="sendAIMessage()" class="btn btn-primary" style="padding: 12px;"><i
+                                class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" title="Novo Pedido" onclick="checkVerification('new-order')">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- Profile Completion Overlay -->
+    <div id="profile-completion-overlay" class="modal"
+        style="display: none; background: rgba(0,0,0,0.9); z-index: 10000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="max-width: 500px; text-align: center;">
+            <i class="fa-solid fa-user-pen" style="font-size: 60px; color: var(--primary); margin-bottom: 24px;"></i>
+            <h2>Complete seu Perfil</h2>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">Para criar pedidos, você precisa definir sua
+                Província, Morada e Telefone nas definições.</p>
+            <button
+                onclick="showTab('settings'); document.getElementById('profile-completion-overlay').style.display='none';"
+                class="btn btn-primary" style="width: 100%;">
+                Ir para Definições
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        // Load user data from Supabase session
+        async function initDashboard() {
+            const { data: { session } } = await window.supabase.auth.getSession();
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const { data: profile, error } = await window.supabase
+                .from('perfis')
+                .select('*')
+                .eq('id', session.user.id)
+                .single();
+
+            if (error || !profile) {
+                console.error('Erro ao carregar perfil:', error);
+                return;
+            }
+
+            let currentUser = profile;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+            // Check if profile is complete
+            const isProfileComplete = currentUser.nome && currentUser.telefone && currentUser.provincia && currentUser.bairro && currentUser.foto_url;
+            if (!isProfileComplete) {
+                document.getElementById('profile-completion-overlay').style.display = 'flex';
+            }
+
+            // Check if banned
+            if (currentUser.banned) {
+                document.body.innerHTML = `
+                    <div style="height: 100vh; width: 100vw; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px; font-family: sans-serif;">
+                        <i class="fa-solid fa-user-slash" style="font-size: 80px; color: #ef4444; margin-bottom: 24px;"></i>
+                        <h1 style="font-size: 32px; margin-bottom: 16px;">Sua conta foi Banida</h1>
+                        <p style="color: #888; max-width: 500px;">"${currentUser.ban_reason || 'Motivo não especificado'}"</p>
+                        <a href="login.html" style="margin-top: 40px; color: var(--primary);">Voltar</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Check verification status
+            const isVerified = currentUser.verificado === 'aprovado';
+            if (!isVerified) {
+                document.getElementById('verification-overlay').style.display = 'flex';
+            }
+
+            // Populate Provinces
+            const provinces = ["Maputo Cidade", "Maputo Província", "Gaza", "Inhambane", "Sofala", "Manica", "Tete", "Zambézia", "Nampula", "Niassa", "Cabo Delgado"];
+            const provSelect = document.getElementById('edit-provincia');
+            if (provSelect) {
+                provSelect.innerHTML = provinces.map(p => `<option value="${p}" ${currentUser.provincia === p ? 'selected' : ''}>${p}</option>`).join('');
+            }
+
+            const getBadgeHtml = (user) => {
+                if (user.manual_badge === 'silver') return '<i class="fa-solid fa-circle-check badge-silver" style="font-size:16px;"></i>';
+                if (user.manual_badge === 'blue') return '<i class="fa-solid fa-circle-check badge-blue" style="font-size:16px;"></i>';
+                if (user.manual_badge === 'gold') return '<i class="fa-solid fa-circle-check badge-gold" style="font-size:16px;"></i>';
+                return '';
+            };
+
+            document.getElementById('user-greeting').innerHTML = `Olá, ${currentUser.nome.split(' ')[0]} ${getBadgeHtml(currentUser)}`;
+            document.getElementById('user-name-display').innerText = currentUser.nome;
+            document.getElementById('user-avatar').innerText = currentUser.nome.charAt(0).toUpperCase();
+
+            // Populate Profile
+            document.getElementById('p-name').innerText = currentUser.nome || '-';
+            document.getElementById('p-email').innerText = currentUser.email || '-';
+            document.getElementById('p-phone').innerText = currentUser.telefone || '-';
+            document.getElementById('p-whatsapp').innerText = currentUser.whatsapp || '-';
+            document.getElementById('p-loc').innerText = `${currentUser.bairro || '-'}, ${currentUser.provincia || '-'}`;
+            document.getElementById('profile-avatar-large').innerText = currentUser.nome.charAt(0).toUpperCase();
+            document.getElementById('profile-verify-status').innerText = isVerified ? 'Verificado' : (currentUser.verificado === 'em_analise' ? 'Em Análise' : 'Não Iniciado');
+            document.getElementById('profile-verify-status').className = 'status-tag ' + (isVerified ? 'status-delivered' : 'status-pending');
+
+            if (currentUser.store_name) {
+                document.getElementById('setting-store-name').value = currentUser.store_name;
+            }
+
+            renderOrders(currentUser);
+        }
+
+        async function renderOrders(user) {
+            // Fetch orders from Supabase
+            const { data: myOrders, error } = await window.supabase
+                .from('pedidos')
+                .select('*')
+                .eq('dropshipper_id', user.id)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Erro ao buscar pedidos:', error);
+                return;
+            }
+
+            // Update Stats
+            document.getElementById('stat-total-orders').innerText = myOrders.length;
+            document.getElementById('stat-in-transit').innerText = myOrders.filter(o => o.status === 'em_transito').length;
+
+            const totalRevenue = myOrders.filter(o => o.status === 'concluido').reduce((sum, o) => sum + (parseFloat(o.valor_liquido) || 0), 0);
+            document.getElementById('stat-revenue').innerText = `MT ${totalRevenue.toLocaleString()}`;
+
+            // Fetch balance from wallet
+            const { data: wallet } = await window.supabase
+                .from('carteiras')
+                .select('saldo')
+                .eq('usuario_id', user.id)
+                .single();
+
+            if (wallet) {
+                document.getElementById('stat-balance').innerText = `MT ${parseFloat(wallet.saldo).toLocaleString()}`;
+            }
+
+            // Render Recent Orders (Dashboard)
+            const recentList = document.getElementById('recent-orders-list');
+            if (myOrders.length > 0) {
+                recentList.innerHTML = myOrders.slice(0, 5).map(o => `
+                    <tr>
+                        <td>${o.referencia}</td>
+                        <td>${o.cliente_nome}</td>
+                        <td>${o.cliente_bairro}</td>
+                        <td>MT ${parseFloat(o.valor_total || 0).toLocaleString()}</td>
+                        <td style="display: flex; align-items: center; gap: 8px;">
+                            <span class="status-tag ${o.status === 'concluido' ? 'status-delivered' : 'status-pending'}">${o.status}</span>
+                            ${o.status === 'entregue_aguardando' ? `<button onclick="confirmOrder('${o.id}')" class="btn btn-primary" style="padding: 4px 8px; font-size: 11px;">Confirmar</button>` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                recentList.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">Nenhum pedido recente encontrado.</td></tr>`;
+            }
+
+            // Render History
+            const historyList = document.getElementById('history-orders-list');
+            if (myOrders.length > 0) {
+                historyList.innerHTML = myOrders.map(o => `
+                    <tr>
+                        <td>${o.referencia}</td>
+                        <td>${new Date(o.created_at).toLocaleDateString()}</td>
+                        <td>${o.cliente_nome}</td>
+                        <td>
+                            <span class="status-tag ${o.status === 'concluido' ? 'status-delivered' : 'status-pending'}">${o.status}</span>
+                            ${o.status === 'entregue_aguardando' ? `<button onclick="confirmOrder('${o.id}')" class="btn btn-primary" style="padding: 4px 8px; font-size: 11px; margin-left: 8px;">Confirmar Recebimento</button>` : ''}
+                            ${o.status === 'concluido' && o.pagamento_status !== 'pago' ? `<button onclick="payOrder('${o.id}', '${o.valor_total}')" class="btn btn-primary" style="background: #f59e0b; padding: 4px 8px; font-size: 11px; margin-left: 8px;"><i class="fa-solid fa-credit-card"></i> Pagar Agora</button>` : ''}
+                            ${o.pagamento_status === 'pago' ? '<span class="status-tag status-delivered" style="background: rgba(16, 185, 129, 0.2); color: #10b981; border:none; margin-left:8px;">PAGO</span>' : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                historyList.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 40px;">Seu histórico de pedidos está vazio.</td></tr>`;
+            }
+        }
+
+        initDashboard();
+
+        async function confirmOrder(orderId) {
+            const { error } = await window.supabase
+                .from('pedidos')
+                .update({ status: 'concluido' })
+                .eq('id', orderId);
+
+            if (!error) {
+                alert('Recebimento confirmado! Agora você pode efetuar o pagamento.');
+                location.reload();
+            } else {
+                alert('Erro ao confirmar: ' + error.message);
+            }
+        }
+
+        function requestWithdrawal() {
+            alert('Solicitação enviada ao Admin! Seu saldo será processado em breve.');
+        }
+
+        async function payOrder(orderId, amount) {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const phone = prompt('Insira o número M-Pesa para o pagamento:', currentUser.telefone);
+            if (!phone) return;
+
+            try {
+                const response = await fetch('http://localhost:8000/api/pagamento', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        telefone: phone,
+                        valor: amount,
+                        referencia: orderId
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.payment_url) {
+                    alert('Redirecionando para o Checkout da PaySuite...');
+                    window.location.href = result.payment_url;
+                } else {
+                    alert('Erro ao processar: ' + (result.error || 'Falha ao gerar link de pagamento'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Erro de conexão com o servidor de pagamento.');
+            }
+        }
+
+        function checkVerification(action) {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const isVerified = currentUser.verificado === 'aprovado';
+            if (!isVerified && action !== 'support' && action !== 'profile') {
+                alert('Acesso Bloqueado. Você precisa ser verificado para realizar esta atividade.');
+                return;
+            }
+            showSection(action);
+        }
+
+        function showSection(section) {
+            if (section === 'new-order') {
+                window.location.href = 'pedido.html';
+                return;
+            }
+            const sections = ['dashboard', 'history', 'payments', 'profile', 'settings', 'support'];
+            sections.forEach(s => {
+                const el = document.getElementById(`${s}-section`);
+                if (el) el.style.display = 'none';
+            });
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            const target = document.getElementById(`${section}-section`);
+            if (target) target.style.display = 'block';
+        }
+
+        // Support Chat Logic
+        function openAIChat() {
+            document.getElementById('ai-chat').style.display = 'block';
+            document.getElementById('ai-chat').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            input.value = '';
+            setTimeout(() => {
+                addMessage('ai', "Olá! Como posso ajudar o seu negócio de dropshipping hoje?");
+            }, 800);
+        }
+
+        function addMessage(sender, text) {
+            const chat = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.style.padding = '8px 12px';
+            div.style.borderRadius = '12px';
+            div.style.fontSize = '14px';
+            div.style.maxWidth = '80%';
+            if (sender === 'user') {
+                div.style.alignSelf = 'flex-end';
+                div.style.background = 'var(--primary)';
+                div.style.color = 'var(--bg-dark)';
+                div.style.borderRadius = '12px 12px 0 12px';
+            } else {
+                div.style.alignSelf = 'flex-start';
+                div.style.background = 'var(--input-bg)';
+                div.style.color = 'white';
+                div.style.borderRadius = '12px 12px 12px 0';
+            }
+            div.innerText = text;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>
+</body>
+
+</html>

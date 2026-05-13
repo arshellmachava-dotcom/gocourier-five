@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoCourier | Login & Cadastro</title>
+    <link rel="icon" type="image/jpeg" href="WhatsApp Image 2026-05-11 at 11.25.06.jpeg">
+    <meta name="description" content="Acesse sua conta no GoCourier ou cadastre-se para começar.">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <main class="container">
+        <div class="auth-card">
+            <div class="logo-container">
+                <img src="WhatsApp Image 2026-05-11 at 11.25.06.jpeg" alt="GoCourier Logo" id="app-logo">
+            </div>
+
+            <header class="auth-header">
+                <h1 id="auth-title">Bem-vindo de volta</h1>
+                <p id="auth-subtitle">Acesse sua conta para continuar</p>
+            </header>
+
+            <div class="auth-tabs">
+                <div class="tab-slider" id="tab-slider"></div>
+                <button class="tab-btn active" onclick="switchTab('login')">Entrar</button>
+                <button class="tab-btn" onclick="switchTab('signup')">Cadastrar</button>
+            </div>
+
+            <div class="form-container">
+                <!-- Verification Section -->
+                <div id="verify-section" style="display: none; text-align: center; animation: fadeIn 0.5s ease; padding: 20px 0;">
+                    <div style="margin-bottom: 20px;">
+                        <i class="fa-solid fa-envelope-circle-check" style="font-size: 56px; color: #10b981;"></i>
+                    </div>
+                    <h2 id="verify-title" style="margin-bottom: 8px; color: white;">Verifique seu E-mail</h2>
+                    <p id="verify-desc" style="color: #94a3b8; font-size: 14px; margin-bottom: 30px; line-height: 1.5;">
+                        Enviamos um código de 6 dígitos para o seu e-mail.
+                    </p>
+                    
+                    <div class="input-group" style="margin-bottom: 24px;">
+                        <input type="text" id="otp-code" placeholder="000000" maxlength="6" 
+                               style="text-align: center; font-size: 32px; letter-spacing: 12px; font-weight: 800; padding: 18px; width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; color: #10b981; outline: none; transition: all 0.3s;">
+                    </div>
+
+                    <button type="button" class="submit-btn" onclick="verifyOTP()" style="width: 100%; background: #10b981; color: white; padding: 16px; border-radius: 14px; border: none; font-weight: 600; cursor: pointer; font-size: 16px;">
+                        Confirmar Código
+                    </button>
+                    
+                    <p style="margin-top: 24px; font-size: 14px; color: #94a3b8;">
+                        Não recebeu o e-mail? <a href="#" onclick="resendOTP()" style="color: #10b981; font-weight: 600; text-decoration: none;">Reenviar agora</a>
+                    </p>
+                </div>
+
+                <!-- Forgot Password Section -->
+                <div id="forgot-password-section" style="display: none; text-align: center; animation: fadeIn 0.5s ease; padding: 20px 0;">
+                    <div style="margin-bottom: 20px;">
+                        <i class="fa-solid fa-key" style="font-size: 56px; color: #10b981;"></i>
+                    </div>
+                    <h2 style="margin-bottom: 8px; color: white;">Recuperar Senha</h2>
+                    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 30px;">
+                        Insira seu e-mail para receber um link de recuperação.
+                    </p>
+                    
+                    <div class="input-group" style="margin-bottom: 24px; text-align: left;">
+                        <label style="color: #94a3b8; font-size: 13px; margin-bottom: 8px; display: block;">E-mail da Conta</label>
+                        <input type="email" id="forgot-email" placeholder="seu@email.com" 
+                               style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; outline: none;">
+                    </div>
+
+                    <button type="button" class="submit-btn" onclick="sendResetLink()" style="width: 100%; background: #10b981; color: white; padding: 16px; border-radius: 14px; border: none; font-weight: 600;">
+                        Enviar Link de Recuperação
+                    </button>
+                    
+                    <p style="margin-top: 24px; font-size: 14px;">
+                        <a href="#" onclick="location.reload()" style="color: #10b981; text-decoration: none; font-weight: 600;">Voltar ao Login</a>
+                    </p>
+                </div>
+
+                <!-- New Password Section -->
+                <div id="new-password-section" style="display: none; text-align: center; animation: fadeIn 0.5s ease; padding: 20px 0;">
+                    <div style="margin-bottom: 20px;">
+                        <i class="fa-solid fa-lock-open" style="font-size: 56px; color: #10b981;"></i>
+                    </div>
+                    <h2 style="margin-bottom: 8px; color: white;">Nova Senha</h2>
+                    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 30px;">
+                        Digite sua nova senha abaixo.
+                    </p>
+                    
+                    <div class="input-group" style="margin-bottom: 24px; text-align: left;">
+                        <label style="color: #94a3b8; font-size: 13px; margin-bottom: 8px; display: block;">Nova Senha</label>
+                        <input type="password" id="new-password" placeholder="Mínimo 8 caracteres" 
+                               style="width: 100%; padding: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; outline: none;">
+                    </div>
+
+                    <button type="button" class="submit-btn" onclick="updatePassword()" style="width: 100%; background: #10b981; color: white; padding: 16px; border-radius: 14px; border: none; font-weight: 600;">
+                        Atualizar Senha
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active" onsubmit="handleAuth(event, 'login')">
+                    <div class="input-group">
+                        <label for="login-email">E-mail</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="login-email" placeholder="nome@exemplo.com" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Senha</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="login-password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <a href="#" class="forgot-password" onclick="showForgotUI()">Esqueceu a senha?</a>
+                    <button type="submit" class="submit-btn">Entrar</button>
+                </form>
+
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="auth-form" onsubmit="handleAuth(event, 'signup')">
+                    <div class="input-group">
+                        <label for="signup-name">Nome Completo</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="signup-name" placeholder="Seu nome" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="signup-email">E-mail</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="signup-email" placeholder="nome@exemplo.com" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="signup-password">Senha</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="signup-password" placeholder="Mínimo 8 caracteres" required
+                                minlength="8">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="signup-role">Eu sou um:</label>
+                        <div class="input-wrapper">
+                            <select id="signup-role" required
+                                style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 14px 16px; color: #f8fafc; font-size: 15px;">
+                                <option value="" disabled selected>Selecione seu perfil</option>
+                                <option value="entregador">Entregador</option>
+                                <option value="dropshipper">Dropshipper</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">Criar Conta</button>
+                </form>
+            </div>
+
+            <div class="social-auth">
+                <div class="social-divider">ou continue com</div>
+                <div class="social-btns">
+                    <button class="social-btn" title="Google">
+                        <img src="https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png" alt="Google">
+                    </button>
+                    <button class="social-btn" title="Apple">
+                        <i class="fa-brands fa-apple" style="font-size: 20px; color: white;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="text-align: center; padding: 20px; font-family: 'Times New Roman', Times, serif; color: #94a3b8; font-style: italic; font-size: 15px;">
+        "Confia no Senhor de todo o teu coração, e não te estribes no teu próprio entendimento." — Provérbios 3:5
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+</body>
+
+</html>

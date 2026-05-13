@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoCourier | Completar Perfil</title>
+    <link rel="icon" type="image/jpeg" href="WhatsApp Image 2026-05-11 at 11.25.06.jpeg">
+    <link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <main class="container">
+        <div class="quiz-card">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <header class="quiz-header">
+                <h1 id="quiz-title">Quase lá...</h1>
+                <p id="quiz-subtitle">Conte-nos um pouco mais sobre você</p>
+            </header>
+
+            <form id="quiz-form">
+                <!-- Step 1: Personal Info -->
+                <div class="quiz-step active" data-step="1">
+                    <div class="form-group">
+                        <label for="user-number">Número de Telefone</label>
+                        <input type="tel" id="user-number" placeholder="+244 9XX XXX XXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-province">Província</label>
+                        <select id="user-province" required>
+                            <option value="" disabled selected>Selecione sua província</option>
+                            <option value="maputo-cidade">Maputo (Cidade)</option>
+                            <option value="maputo-provincia">Maputo (Província)</option>
+                            <option value="gaza">Gaza</option>
+                            <option value="inhambane">Inhambane</option>
+                            <option value="sofala">Sofala</option>
+                            <option value="manica">Manica</option>
+                            <option value="tete">Tete</option>
+                            <option value="zambezia">Zambézia</option>
+                            <option value="nampula">Nampula</option>
+                            <option value="niassa">Niassa</option>
+                            <option value="cabo-delgado">Cabo Delgado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-bairro">Bairro</label>
+                        <input type="text" id="user-bairro" placeholder="Nome do seu bairro" required>
+                    </div>
+                    <div class="btn-container">
+                        <button type="button" class="btn btn-primary" onclick="nextStep(2)">Próximo</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Role Specific Info -->
+                <div class="quiz-step" data-step="2">
+                    <div id="role-questions">
+                        <!-- Content will be injected by JS based on user role -->
+                    </div>
+                    <div class="btn-container">
+                        <button type="button" class="btn btn-outline" onclick="nextStep(1)">Voltar</button>
+                        <button type="submit" class="btn btn-primary">Finalizar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        let currentStep = 1;
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        const role = currentUser.role || 'entregador';
+
+        function updateProgress() {
+            const fill = document.getElementById('progress-fill');
+            fill.style.width = currentStep === 1 ? '50%' : '100%';
+        }
+
+        function nextStep(step) {
+            // Basic validation for Step 1
+            if (step === 2) {
+                const num = document.getElementById('user-number').value;
+                const prov = document.getElementById('user-province').value;
+                const bair = document.getElementById('user-bairro').value;
+                if (!num || !prov || !bair) {
+                    alert('Por favor, preencha todos os campos obrigatórios.');
+                    return;
+                }
+            }
+
+            document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+            document.querySelector(`.quiz-step[data-step="${step}"]`).classList.add('active');
+            currentStep = step;
+            updateProgress();
+            
+            if (step === 2) {
+                renderRoleQuestions();
+            }
+        }
+
+        function renderRoleQuestions() {
+            const container = document.getElementById('role-questions');
+            if (role === 'entregador') {
+                container.innerHTML = `
+                    <div class="form-group">
+                        <label for="vehicle">Qual seu meio de transporte?</label>
+                        <select id="vehicle" required>
+                            <option value="moto">Motociclo</option>
+                            <option value="carro">Carro</option>
+                            <option value="bicicleta">Bicicleta</option>
+                            <option value="pe">A pé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="experience">Tempo de experiência em entregas</label>
+                        <select id="experience" required>
+                            <option value="iniciante">Iniciante</option>
+                            <option value="intermediario">1-2 anos</option>
+                            <option value="experiente">Mais de 2 anos</option>
+                        </select>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="form-group">
+                        <label for="store-name">Nome da sua Loja/Negócio</label>
+                        <input type="text" id="store-name" placeholder="Ex: Minha Loja Online" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="volume">Volume médio de pedidos mensal</label>
+                        <select id="volume" required>
+                            <option value="baixo">0-50 pedidos</option>
+                            <option value="medio">51-200 pedidos</option>
+                            <option value="alto">Mais de 200 pedidos</option>
+                        </select>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('quiz-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const extraData = {
+                number: document.getElementById('user-number').value,
+                province: document.getElementById('user-province').value,
+                bairro: document.getElementById('user-bairro').value
+            };
+
+            if (role === 'entregador') {
+                extraData.vehicle = document.getElementById('vehicle').value;
+                extraData.experience = document.getElementById('experience').value;
+            } else {
+                extraData.storeName = document.getElementById('store-name').value;
+                extraData.volume = document.getElementById('volume').value;
+            }
+
+            // Update user in localStorage
+            const updatedUser = { ...currentUser, ...extraData, profileCompleted: true };
+            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+            
+            // Also update in users list
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.email === updatedUser.email);
+            if (userIndex !== -1) {
+                users[userIndex] = updatedUser;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+
+            // Redirect to dashboard
+            const redirectPage = role === 'entregador' ? 'entregador.html' : 'dropshipper.html';
+            
+            // Visual feedback before redirect
+            const btn = e.target.querySelector('.btn-primary');
+            btn.innerText = 'Salvando...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                window.location.href = 'verificacoes.html';
+            }, 1000);
+        });
+
+        // Initialize progress
+        updateProgress();
+    </script>
+</body>
+</html>

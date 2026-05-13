@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoCourier | Painel Entregador</title>
+    <link rel="icon" type="image/jpeg" href="WhatsApp Image 2026-05-11 at 11.25.06.jpeg">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="admin.css"> <!-- Reusing badge styles -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="liquid-bg">
+        <div class="blob blob-1" style="background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);"></div>
+        <div class="blob blob-2" style="background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Verification Overlay -->
+    <div id="verification-overlay" class="verification-overlay" style="display: none;">
+        <div class="overlay-content">
+            <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
+            <h2>Conta não verificada</h2>
+            <p>Sua conta de entregador precisa ser aprovada antes de você aceitar entregas. Envie seus documentos agora.</p>
+            <a href="verificacoes.html" class="btn btn-primary" style="background: #10b981;">Verificar Documentos</a>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="WhatsApp Image 2026-05-11 at 11.25.06.jpeg" alt="Logo">
+                <span style="color: #10b981;">Supremo Deliver</span>
+            </div>
+            
+            <nav class="nav-links">
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                        <i class="fa-solid fa-motorcycle"></i>
+                        <span>Entregas</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('earnings')">
+                        <i class="fa-solid fa-money-bill-trend-up"></i>
+                        <span>Ganhos</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('profile')">
+                        <i class="fa-solid fa-id-card"></i>
+                        <span>Meu Perfil</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('support')">
+                        <i class="fa-solid fa-headset"></i>
+                        <span>Suporte</span>
+                    </a>
+                </div>
+            </nav>
+
+            <a href="login.html" class="nav-link logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Sair</span>
+            </a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="welcome">
+                    <h1 id="user-greeting">Olá, Entregador</h1>
+                    <div id="user-badges" style="margin-top: 8px; display: flex; gap: 8px;">
+                        <!-- Badges will be injected here -->
+                    </div>
+                </div>
+                <div class="user-profile">
+                    <span id="user-name-display">Usuário</span>
+                    <div class="avatar" id="user-avatar" style="background: #10b981;">E</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Entregas Feitas</h3>
+                            <div class="stat-value" id="count-deliveries">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Avaliação</h3>
+                            <div class="stat-value" id="user-rating">4.9</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h2>Minhas Entregas (Em Curso)</h2>
+                    </div>
+                    <div id="active-deliveries" style="display: flex; flex-direction: column; gap: 16px; margin-top: 20px;">
+                        <!-- Entregas aceitas aparecerão aqui -->
+                    </div>
+                </div>
+
+                <div class="content-card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h2>Entregas Disponíveis</h2>
+                        <span class="status-tag status-delivered" style="background: rgba(16, 185, 129, 0.2);">Online</span>
+                    </div>
+                    <div id="available-deliveries" style="display: flex; flex-direction: column; gap: 16px; margin-top: 20px;">
+                        <div style="text-align: center; color: var(--text-muted); padding: 40px; background: var(--card-bg); border-radius: 20px; border: 1px solid var(--card-border);">
+                            <i class="fa-solid fa-map-location-dot" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                            <p>Nenhuma entrega disponível no momento.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Earnings Section -->
+            <section id="earnings-section" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Ganhos Hoje</h3>
+                            <div class="stat-value" style="color: #10b981;">MT 0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Saldo a Receber</h3>
+                            <div class="stat-value" id="stat-balance">MT 0</div>
+                            <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">*Taxa de saque: 20%</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="requestWithdrawal()" style="background: #10b981; margin-top: 16px; padding: 10px; width: 100%;">Solicitar Pagamento</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile-section" style="display: none;">
+                <div class="content-card">
+                    <h2>Meu Perfil de Entregador</h2>
+                    <div style="margin-top: 24px; display: flex; gap: 32px; align-items: flex-start;">
+                        <div class="avatar" id="p-avatar" style="width: 100px; height: 100px; font-size: 40px; background: #10b981;">E</div>
+                        <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Nome</label><p id="p-name">-</p></div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Veículo</label><p id="p-vehicle">-</p></div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Localização</label><p id="p-loc">-</p></div>
+                            <div><label style="color: var(--text-muted); font-size: 12px;">Status</label><p id="p-verify">Pendente</p></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Support Section -->
+            <section id="support-section" style="display: none;">
+                <div class="content-card">
+                    <h2>Centro de Apoio</h2>
+                    <div style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <a href="https://wa.me/258833333265" target="_blank" class="stat-card" style="text-decoration: none; text-align: center;">
+                            <i class="fa-brands fa-whatsapp" style="font-size: 32px; color: #25d366; margin-bottom: 12px;"></i>
+                            <h3>Suporte Operacional</h3>
+                        </a>
+                        <div class="stat-card" style="text-align: center; cursor: pointer;">
+                            <i class="fa-solid fa-circle-question" style="font-size: 32px; color: var(--accent); margin-bottom: 12px;"></i>
+                            <h3>Dúvidas Frequentes</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Profile Completion Overlay -->
+    <div id="profile-completion-overlay" class="modal" style="display: none; background: rgba(0,0,0,0.9); z-index: 10000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="max-width: 500px; text-align: center;">
+            <i class="fa-solid fa-user-pen" style="font-size: 60px; color: var(--primary); margin-bottom: 24px;"></i>
+            <h2>Complete seu Perfil</h2>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">Para começar a fazer entregas, você precisa definir sua Província, Morada, Telefone e Foto de Perfil nas definições.</p>
+            <button onclick="showTab('settings'); document.getElementById('profile-completion-overlay').style.display='none';" class="btn btn-primary" style="width: 100%;">
+                Ir para Definições
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        async function initDashboard() {
+            const { data: { session } } = await window.supabase.auth.getSession();
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const { data: profile, error } = await window.supabase
+                .from('perfis')
+                .select('*')
+                .eq('id', session.user.id)
+                .single();
+            
+            if (error || !profile) return;
+
+            // Check if profile is complete
+            const isProfileComplete = profile.nome && profile.telefone && profile.provincia && profile.bairro && profile.foto_url;
+            if (!isProfileComplete) {
+                document.getElementById('profile-completion-overlay').style.display = 'flex';
+            }
+
+            // Real-time location enforcement (Every 10 meters)
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition(async (pos) => {
+                    const { latitude: lat, longitude: lng } = pos.coords;
+                    console.log("Localização rastreada:", lat, lng);
+                    
+                    await window.supabase.from('perfis').update({ 
+                        lat: lat, 
+                        lng: lng,
+                        last_location_update: new Date().toISOString()
+                    }).eq('id', session.user.id);
+
+                    if (window.activeMap && window.userMarker) {
+                        const newPos = [lat, lng];
+                        window.userMarker.setLatLng(newPos);
+                        window.activeMap.panTo(newPos);
+                    }
+                }, (err) => {
+                    console.error("Erro no GPS:", err);
+                }, {
+                    enableHighAccuracy: true,
+                    distanceFilter: 10
+                });
+            }
+
+            // Populate Provinces
+            const provinces = ["Maputo Cidade", "Maputo Província", "Gaza", "Inhambane", "Sofala", "Manica", "Tete", "Zambézia", "Nampula", "Niassa", "Cabo Delgado"];
+            const provSelect = document.getElementById('edit-provincia');
+            if (provSelect) {
+                provSelect.innerHTML = provinces.map(p => `<option value="${p}" ${profile.provincia === p ? 'selected' : ''}>${p}</option>`).join('');
+            }
+
+
+            if (error || !profile) {
+                console.error('Erro ao carregar perfil:', error);
+                return;
+            }
+
+            let currentUser = profile;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+            // Check if banned
+            if (currentUser.banned) {
+                document.body.innerHTML = `
+                    <div style="height: 100vh; width: 100vw; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px; font-family: sans-serif;">
+                        <i class="fa-solid fa-user-slash" style="font-size: 80px; color: #ef4444; margin-bottom: 24px;"></i>
+                        <h1 style="font-size: 32px; margin-bottom: 16px;">Sua conta foi Banida/Suspensa</h1>
+                        <p style="color: #888; max-width: 500px; line-height: 1.6;">
+                            A administração da GoCourier suspendeu seu acesso pelo seguinte motivo:<br>
+                            <strong style="color: white; font-size: 18px; display: block; margin-top: 12px;">"${currentUser.ban_reason || 'Motivo não especificado'}"</strong>
+                        </p>
+                        <a href="login.html" style="margin-top: 40px; color: #10b981; text-decoration: none;">Voltar para o Login</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const isVerified = currentUser.verificado === 'aprovado';
+            if (!isVerified) {
+                document.getElementById('verification-overlay').style.display = 'flex';
+            }
+
+            const getBadgeHtml = (user) => {
+                if (user.manual_badge === 'silver') return '<i class="fa-solid fa-circle-check badge-silver" style="font-size:16px;"></i>';
+                if (user.manual_badge === 'blue') return '<i class="fa-solid fa-circle-check badge-blue" style="font-size:16px;"></i>';
+                if (user.manual_badge === 'gold') return '<i class="fa-solid fa-circle-check badge-gold" style="font-size:16px;"></i>';
+                return '';
+            };
+
+            document.getElementById('user-greeting').innerHTML = `Olá, ${currentUser.nome.split(' ')[0]} ${getBadgeHtml(currentUser)}`;
+            document.getElementById('user-name-display').innerText = currentUser.nome;
+            document.getElementById('user-avatar').innerText = currentUser.nome.charAt(0).toUpperCase();
+            document.getElementById('p-avatar').innerText = currentUser.nome.charAt(0).toUpperCase();
+            document.getElementById('user-rating').innerText = (parseFloat(currentUser.rating) || 4.9).toFixed(1);
+            
+            document.getElementById('p-name').innerText = currentUser.nome || '-';
+            document.getElementById('p-loc').innerText = `${currentUser.bairro || '-'}, ${currentUser.provincia || '-'}`;
+            document.getElementById('p-verify').innerText = isVerified ? 'Verificado' : 'Pendente';
+
+            const deliveries = currentUser.deliveries_count || 0;
+            document.getElementById('count-deliveries').innerText = deliveries;
+            const badgeContainer = document.getElementById('user-badges');
+            
+            if (isVerified) badgeContainer.innerHTML += '<span class="badge badge-verified">Verificado</span>';
+            if (deliveries >= 10) badgeContainer.innerHTML += '<span class="badge badge-silver">Prata</span>';
+            if (deliveries >= 20) badgeContainer.innerHTML += '<span class="badge badge-blue">Azul</span>';
+            if (deliveries >= 50) badgeContainer.innerHTML += '<span class="badge badge-gold">Ouro</span>';
+
+            // Fetch balance
+            const { data: wallet } = await window.supabase
+                .from('carteiras')
+                .select('saldo')
+                .eq('usuario_id', currentUser.id)
+                .single();
+            if (wallet) {
+                document.getElementById('stat-balance').innerText = `MT ${parseFloat(wallet.saldo).toLocaleString()}`;
+            }
+
+            renderDeliveries(currentUser);
+        }
+
+        async function renderDeliveries(user) {
+            // Available (Status: 'pendente' and in same province)
+            const { data: availableOrders, error: err1 } = await window.supabase
+                .from('pedidos')
+                .select('*, dropshipper:dropshipper_id(nome)')
+                .eq('status', 'pendente');
+            
+            const availableContainer = document.getElementById('available-deliveries');
+            if (!availableOrders || availableOrders.length === 0) {
+                availableContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 40px; background: var(--card-bg); border-radius: 20px; border: 1px solid var(--card-border);"><p>Nenhuma entrega disponível no momento.</p></div>`;
+            } else {
+                availableContainer.innerHTML = availableOrders.map(o => `
+                    <div class="stat-card" style="display: flex; justify-content: space-between; align-items: center; border-color: rgba(16, 185, 129, 0.2); margin-bottom: 12px;">
+                        <div>
+                            <h4 style="color: white; margin-bottom: 4px;">${o.cliente_bairro}</h4>
+                            <p style="font-size: 12px; color: var(--text-muted);">
+                                Loja: ${o.dropshipper?.nome || 'Dropshipper'} • 
+                                <b style="color: #10b981;">Ganhos: MT ${parseFloat(o.valor_entrega).toLocaleString()}</b>
+                            </p>
+                        </div>
+                        <button class="btn btn-primary" onclick="acceptDelivery('${o.id}')" style="background: #10b981; padding: 10px 20px; font-size: 13px; border-radius: 12px;">Aceitar</button>
+                    </div>
+                `).join('');
+            }
+
+            // My Active Deliveries
+            const { data: activeOrders, error: err2 } = await window.supabase
+                .from('pedidos')
+                .select('*')
+                .eq('entregador_id', user.id)
+                .in('status', ['aceite', 'em_transito', 'entregue_aguardando']);
+
+            const activeContainer = document.getElementById('active-deliveries');
+            if (!activeOrders || activeOrders.length === 0) {
+                activeContainer.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">Você não tem entregas em curso.</p>';
+            } else {
+                activeContainer.innerHTML = activeOrders.map(o => `
+                    <div class="stat-card" style="display: flex; justify-content: space-between; align-items: center; border-color: var(--accent); margin-bottom: 12px; background: rgba(59, 130, 246, 0.05);">
+                        <div>
+                            <h4 style="color: white; margin-bottom: 4px;">${o.referencia} | ${o.cliente_nome}</h4>
+                            <p style="font-size: 12px; color: var(--text-muted);">
+                                Destino: ${o.cliente_bairro}<br>
+                                Status: <b>${o.status}</b>
+                            </p>
+                        </div>
+                        ${o.status !== 'entregue_aguardando' ? 
+                            `<button class="btn btn-primary" onclick="updateStatus('${o.id}', '${o.status === 'aceite' ? 'em_transito' : 'entregue_aguardando'}')" style="background: var(--accent); padding: 10px 20px; font-size: 13px; border-radius: 12px;">
+                                ${o.status === 'aceite' ? 'A caminho' : 'Concluir'}
+                            </button>` : '<span class="status-tag status-pending">Aguardando Confirmação</span>'
+                        }
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function acceptDelivery(orderId) {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const { error } = await window.supabase
+                .from('pedidos')
+                .update({ 
+                    entregador_id: currentUser.id,
+                    status: 'aceite'
+                })
+                .eq('id', orderId);
+            
+            if (!error) {
+                alert('Entrega aceita!');
+                location.reload();
+            } else {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function updateStatus(orderId, newStatus) {
+            const { error } = await window.supabase
+                .from('pedidos')
+                .update({ status: newStatus })
+                .eq('id', orderId);
+            
+            if (!error) {
+                alert('Status atualizado!');
+                location.reload();
+            } else {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        function requestWithdrawal() {
+            alert('Solicitação de pagamento enviada!');
+        }
+
+        function showSection(section) {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const isVerified = currentUser.verificado === 'aprovado';
+            if (!isVerified && section !== 'support' && section !== 'profile') {
+                alert('Acesso Bloqueado. Sua conta precisa ser verificada primeiro.');
+                return;
+            }
+            document.querySelectorAll('section').forEach(s => s.style.display = 'none');
+            document.getElementById(`${section}-section`).style.display = 'block';
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        }
+
+        initDashboard();
+    </script>
+</body>
+</html>
+</body>
+</html>

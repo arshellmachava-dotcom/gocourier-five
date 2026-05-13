@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoCourier | Verificação de Identidade</title>
+    <link rel="icon" type="image/jpeg" href="WhatsApp Image 2026-05-11 at 11.25.06.jpeg">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .verify-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 32px;
+        }
+        @media (min-width: 768px) {
+            .upload-grid { grid-template-columns: 1fr 1fr; }
+            .full-width { grid-column: span 2; }
+        }
+        .upload-box {
+            background: var(--card-bg);
+            border: 2px dashed var(--card-border);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .upload-box:hover {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .upload-box i {
+            font-size: 32px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        .upload-box h3 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .upload-box p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .upload-options {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--card-border);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .opt-btn:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+        .preview-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .upload-box.has-file .preview-img {
+            display: block;
+        }
+        .upload-box.has-file .upload-content {
+            opacity: 0;
+        }
+        .verify-footer {
+            margin-top: 40px;
+            text-align: center;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="verify-container">
+        <div class="quiz-card" style="padding: 40px;">
+            <header class="quiz-header">
+                <div class="status-badge">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Verificação Obrigatória
+                </div>
+                <h1>Verifique sua Identidade</h1>
+                <p>Para sua segurança, precisamos validar seus documentos antes de liberar o acesso total.</p>
+            </header>
+
+            <form id="verify-form">
+                <div class="upload-grid">
+                    <!-- BI Front -->
+                    <div class="upload-box" id="box-bi-front">
+                        <img src="" class="preview-img">
+                        <div class="upload-content">
+                            <i class="fa-solid fa-id-card"></i>
+                            <h3>Frente do BI</h3>
+                            <div class="upload-options">
+                                <button type="button" class="opt-btn" onclick="openMedia('bi-front', 'camera')">
+                                    <i class="fa-solid fa-camera"></i> Câmera
+                                </button>
+                                <button type="button" class="opt-btn" onclick="openMedia('bi-front', 'gallery')">
+                                    <i class="fa-solid fa-image"></i> Galeria
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="bi-front-camera" hidden accept="image/*" capture="environment" onchange="handleFile(this, 'box-bi-front')">
+                        <input type="file" id="bi-front-gallery" hidden accept="image/*" onchange="handleFile(this, 'box-bi-front')">
+                    </div>
+
+                    <!-- BI Back -->
+                    <div class="upload-box" id="box-bi-back">
+                        <img src="" class="preview-img">
+                        <div class="upload-content">
+                            <i class="fa-solid fa-id-card"></i>
+                            <h3>Verso do BI</h3>
+                            <div class="upload-options">
+                                <button type="button" class="opt-btn" onclick="openMedia('bi-back', 'camera')">
+                                    <i class="fa-solid fa-camera"></i> Câmera
+                                </button>
+                                <button type="button" class="opt-btn" onclick="openMedia('bi-back', 'gallery')">
+                                    <i class="fa-solid fa-image"></i> Galeria
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="bi-back-camera" hidden accept="image/*" capture="environment" onchange="handleFile(this, 'box-bi-back')">
+                        <input type="file" id="bi-back-gallery" hidden accept="image/*" onchange="handleFile(this, 'box-bi-back')">
+                    </div>
+
+                    <!-- Selfie -->
+                    <div class="upload-box full-width" id="box-selfie">
+                        <img src="" class="preview-img">
+                        <div class="upload-content">
+                            <i class="fa-solid fa-camera-retro"></i>
+                            <h3>Verificação Facial</h3>
+                            <div class="upload-options">
+                                <button type="button" class="opt-btn" onclick="openMedia('selfie', 'camera')">
+                                    <i class="fa-solid fa-camera"></i> Tirar Selfie
+                                </button>
+                                <button type="button" class="opt-btn" onclick="openMedia('selfie', 'gallery')">
+                                    <i class="fa-solid fa-image"></i> Galeria
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="selfie-camera" hidden accept="image/*" capture="user" onchange="handleFile(this, 'box-selfie')">
+                        <input type="file" id="selfie-gallery" hidden accept="image/*" onchange="handleFile(this, 'box-selfie')">
+                    </div>
+                </div>
+
+                <div style="margin-top: 32px; display: flex; align-items: flex-start; gap: 12px; padding: 0 10px;">
+                    <input type="checkbox" id="confirm-truth" required style="width: 20px; height: 20px; margin-top: 2px; cursor: pointer;">
+                    <label for="confirm-truth" style="font-size: 14px; color: var(--text-main); cursor: pointer;">
+                        Eu confirmo solenemente que as fotos enviadas são autênticas e representam fielmente os meus documentos originais.
+                    </label>
+                </div>
+
+                <div class="verify-footer">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;" id="submit-btn">
+                        Submeter para Verificação
+                    </button>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 16px;">
+                        <i class="fa-solid fa-lock"></i> Seus dados estão seguros e criptografados.
+                    </p>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        function openMedia(type, mode) {
+            document.getElementById(`${type}-${mode}`).click();
+        }
+
+        let filesUploaded = {
+            'box-bi-front': null,
+            'box-bi-back': null,
+            'box-selfie': null
+        };
+
+        function handleFile(input, boxId) {
+            const file = input.files[0];
+            if (file) {
+                const box = document.getElementById(boxId);
+                const preview = box.querySelector('.preview-img');
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    box.classList.add('has-file');
+                    filesUploaded[boxId] = file; // Store the actual file object for upload
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        document.getElementById('verify-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!filesUploaded['box-bi-front'] || !filesUploaded['box-bi-back'] || !filesUploaded['box-selfie']) {
+                alert('Por favor, carregue todas as três fotos para continuar.');
+                return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            const originalText = btn.innerText;
+            btn.innerText = 'Enviando Documentos...';
+            btn.disabled = true;
+
+            try {
+                const { data: { session } } = await window.supabase.auth.getSession();
+                if (!session) throw new Error('Sessão não encontrada. Faça login novamente.');
+
+                const userId = session.user.id;
+
+                // 1. Upload to Supabase Storage
+                async function uploadDoc(file, folder) {
+                    const fileName = `${userId}/${folder}_${Date.now()}.jpg`;
+                    const { data, error } = await window.supabase.storage
+                        .from('verificacoes')
+                        .upload(fileName, file);
+                    if (error) throw error;
+                    return window.supabase.storage.from('verificacoes').getPublicUrl(fileName).data.publicUrl;
+                }
+
+                const frontUrl = await uploadDoc(filesUploaded['box-bi-front'], 'frente');
+                const backUrl = await uploadDoc(filesUploaded['box-bi-back'], 'verso');
+                const selfieUrl = await uploadDoc(filesUploaded['box-selfie'], 'selfie');
+
+                // 2. Create record in 'verificacoes' table
+                const { error: verifyError } = await window.supabase
+                    .from('verificacoes')
+                    .insert({
+                        usuario_id: userId,
+                        tipo_documento: 'BI',
+                        documento_url_frente: frontUrl,
+                        documento_url_verso: backUrl,
+                        status: 'pendente'
+                    });
+
+                if (verifyError) throw verifyError;
+
+                // 3. Update 'perfis' status
+                const { error: profileError } = await window.supabase
+                    .from('perfis')
+                    .update({ verificado: 'em_analise' })
+                    .eq('id', userId);
+
+                if (profileError) throw profileError;
+
+                alert('Documentos enviados com sucesso! Nossa equipe irá analisar em até 24h.');
+                
+                // Get role for redirect
+                const { data: profile } = await window.supabase.from('perfis').select('role').eq('id', userId).single();
+                const redirect = profile.role === 'entregador' ? 'entregador.html' : 'dropshipper.html';
+                window.location.href = redirect;
+
+            } catch (err) {
+                console.error('Erro no upload:', err);
+                alert('Erro ao enviar documentos: ' + err.message);
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
+</body>
+</html>
